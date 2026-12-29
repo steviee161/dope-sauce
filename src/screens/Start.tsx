@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { fly } from '../fly'
 import { currentStreak, totals } from '../logic/streaks'
 import { deviceZone, fromInput, toInput } from '../logic/time'
 import { beginStreak, startProblem, useNow, useStore } from '../store'
@@ -33,6 +34,7 @@ export function StartFlow({ again, onDone, step }: { again?: boolean; onDone: ()
     const at = fromInput(value, zone), p = startProblem(data, at, status, now)
     if (p) return setProblem(p)
     change((d) => beginStreak(d, at!, status))
+    if (!again) fly('birds')
     onDone()
   }
 

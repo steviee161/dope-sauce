@@ -10,6 +10,7 @@ import { Reasons } from './screens/Personal'
 import { Eraser, Privacy, Settings } from './screens/Settings'
 import { Slip } from './screens/Slip'
 import { StartScreen } from './screens/Start'
+import { Valley } from './screens/Valley'
 import { Back } from './ui'
 
 export function App() {
@@ -47,7 +48,7 @@ export function App() {
   if (setup && view === 'slip') return <main>{warn}<Slip /></main>
   if (setup) return <main>{warn}{bar}<Onboarding /></main>
   return <><main key={view}>{warn}{
-    view === 'menu' ? <Menu /> : view === 'insights' ? <Insights /> : view === 'milestones' ? <Milestones /> : view === 'reasons' ? <Reasons />
+    view === 'menu' ? <Menu /> : view === 'insights' ? <Insights /> : view === 'milestones' ? <Milestones /> : view === 'reasons' ? <Reasons /> : view === 'valley' ? <Valley />
       : view === 'help' ? <div className="pad"><Back /><Title>Help</Title><Help /></div> : view === 'settings' ? <Settings /> : view === 'privacy' ? <Privacy />
       : view === 'checkin' ? <CheckIn /> : view === 'log' ? <LateLog onExit={leave} /> : view === 'slip' ? <Slip /> : view === 'start' ? <StartScreen /> : <Home />
   }</main><Dock /></>

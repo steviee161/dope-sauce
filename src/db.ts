@@ -42,5 +42,6 @@ export async function persist(prev: Data, next: Data) {
     for (const r of rows(next)) { if (old.get(r.id) !== r) store.put(r); old.delete(r.id) }
     for (const id of old.keys()) store.delete(id)
   }
+  tx.commit?.() // don't wait for the next tick: the app may be closing
   await done(tx)
 }

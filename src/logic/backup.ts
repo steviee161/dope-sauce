@@ -32,6 +32,8 @@ const settingsShape: Record<string, Check> = {
   status: oneOf('not_started', 'stopped', 'medical'), risk: oneOf(null, 'yes', 'unsure', 'no'), riskAt: or(at),
   weeklySpend: or((v) => num(v) && (v as number) >= 0), triggerTimes: list(str), theme: oneOf('auto', 'light', 'dark'),
   onboarding: (v) => v === 'done' || Number.isInteger(v), lastExportAt: or(at),
+  goal: or((v) => isObj(v) && str(v.name) && num(v.cost) && (v.cost as number) > 0),
+  plans: list((v) => isObj(v) && str(v.id) && str(v.when) && str(v.then)),
 }
 const contactShape: Record<string, Check> = { name: str, phone: str, message: str }
 
@@ -54,7 +56,8 @@ export function parseBackup(text: string): Data {
   if (f.version !== VERSION) throw new Error('This backup is from a different version of the app. Nothing was changed.')
   const d = f.data
   const out: Record<string, unknown> = {
-    settings: { ...defaultSettings, ...pick(d.settings, settingsShape, 'settings'), id: 'app', lock: null },
+    settings: { ...defaultSettings, // Backups from before goals and plans simply don't have them.
+      ...pick(isObj(d.settings) ? { goal: null, plans: [], ...d.settings } : null, settingsShape, 'settings'), id: 'app', lock: null },
     contact: d.contact === null ? null : { ...pick(d.contact, contactShape, 'contact'), id: 'contact' },
   }
   for (const [name, shape] of Object.entries(shapes)) {

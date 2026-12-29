@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { factFor } from '../facts'
+import { fly } from '../fly'
 import { ACTIONS, TRIGGERS } from '../logic/actions'
 import { dayState, riskyTimes, topTriggers, trend, whatWorks, type Insight } from '../logic/insights'
 import { currentStreak, milestoneAt, milestoneLabel, MILESTONES, milestoneState } from '../logic/streaks'
@@ -13,7 +14,7 @@ export function CheckIn() {
   const [mood, setMood] = useState(old?.mood ?? 0), [craving, setCraving] = useState<number | null>(old?.craving ?? null), [trigger, setTrigger] = useState(old?.trigger ?? ''), [note, setNote] = useState(old?.note ?? ''), [problem, setProblem] = useState('')
   const save = () => {
     if (!mood || craving === null) return setProblem('Pick a mood and a craving number.')
-    change((d) => ({ ...d, checkIns: [...d.checkIns.filter((c) => c.id !== id), { id, at: Date.now(), mood, craving, trigger, note: note.trim() }] })); go('home')
+    change((d) => ({ ...d, checkIns: [...d.checkIns.filter((c) => c.id !== id), { id, at: Date.now(), mood, craving, trigger, note: note.trim() }] })); fly('whale'); go('home')
   }
   return <div className="pad"><Title>How was today?</Title>
     <Chips label="Mood" options={MOODS.map((label, i) => ({ id: String(i + 1), label }))} value={[String(mood)]} onChange={(m) => setMood(Number(m))} />
@@ -25,7 +26,7 @@ export function CheckIn() {
 
 export function Menu() {
   const { go } = useStore()
-  const items: [View, string][] = [['insights', 'Insights'], ['milestones', 'Milestones'], ['reasons', 'Reasons and contact'], ['checkin', 'Check in'], ['slip', 'I drank'], ['settings', 'Settings'], ['privacy', 'Privacy']]
+  const items: [View, string][] = [['valley', 'Your valley'], ['insights', 'Insights'], ['milestones', 'Milestones'], ['reasons', 'Reasons, plans and contact'], ['checkin', 'Check in'], ['slip', 'I drank'], ['settings', 'Settings'], ['privacy', 'Privacy']]
   return <div className="pad"><Title>Menu</Title>
     <button className="card row" onClick={() => go('help')}><b>Help</b><span>Urgent symptoms, 988, SAMHSA</span></button>
     <ul className="plain list">{items.map(([v, l]) => <li key={v}><button onClick={() => go(v)}>{l}<span aria-hidden="true">›</span></button></li>)}</ul></div>

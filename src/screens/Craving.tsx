@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fly, land } from '../fly'
 import { ACTIONS, QUICK, TRIGGERS } from '../logic/actions'
 import { rankActions } from '../logic/insights'
 import { deviceZone } from '../logic/time'
@@ -28,6 +29,7 @@ export function Craving({ locked, onExit }: { locked?: boolean; onExit: (o: 'don
   useEffect(() => {
     if (begun.current) return
     begun.current = true
+    land()
     change((d) => d.cravings.some((c) => c.id === id) ? d : { ...d, cravings: [...d.cravings, { id, startedAt: Date.now(), endedAt: null, zone: deviceZone(), strength: null, trigger: '', actions: [], helped: [], outcome: null, note: '' }] })
   }, [change, id])
   useEffect(() => {
@@ -59,6 +61,7 @@ export function Craving({ locked, onExit }: { locked?: boolean; onExit: (o: 'don
 
   const x = 390 * (1 - left / ROUND), secs = Math.ceil(left / 1000), into = breath < 4
   const reasons = locked ? [] : [...data.reasons].sort((a, b) => a.order - b.order)
+  const plans = locked ? [] : data.settings.plans
   const best = rankActions(data, QUICK)
   return <Shell><div className="pad grow center">
     <h1 className="step" tabIndex={-1}>{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} left</h1>
@@ -67,6 +70,7 @@ export function Craving({ locked, onExit }: { locked?: boolean; onExit: (o: 'don
     <p>{tip && TIPS[tip] ? TIPS[tip] : "You don't have to fight it. Just let the next minute go by."}</p>
     <div className="acts" role="group" aria-label="Things to try">{best.map((a) => <button key={a.id} className="chip" aria-pressed={!!row?.actions.includes(a.id)} onClick={() => act(a.id)}>{a.label}</button>)}</div>
     {!locked && best[0].used >= 4 && best[0].passed > 0 && <p className="hint">{best[0].past} came before {best[0].passed} of {best[0].used} cravings passing.</p>}
+    {plans.length > 0 && <ul className="plain" aria-label="My plans">{plans.map((p) => <li className="reason" key={p.id}><span>If {p.when}, I'll {p.then}</span></li>)}</ul>}
     {reasons.length > 0 && <ul className="plain" aria-label="My reasons">{reasons.map((r) => <li className="reason big-photo" key={r.id}>{r.photo && <img src={r.photo} alt={r.text ? '' : 'One of my reasons'} />}{r.text && <span>{r.text}</span>}</li>)}</ul>}
     <a className="btn text" href="tel:988">Crisis support: call 988</a>
   </div><div className="foot">{reach}<Btn kind={c ? 'text' : 'out'} onClick={() => setStage('end')}>I'm ready to finish</Btn></div></Shell>
@@ -82,7 +86,7 @@ export function LogForm({ id, locked, onDone }: { id: string; locked?: boolean; 
   const { data, change } = useStore(), c = data.cravings.find((x) => x.id === id)
   const [r, setR] = useState(() => ({ strength: c?.strength ?? null, trigger: c?.trigger ?? '', actions: c?.actions ?? [], helped: c?.helped ?? [], note: c?.note ?? '' }))
   if (!c) return null
-  const save = () => { change((d) => ({ ...d, cravings: d.cravings.map((x) => x.id === id ? { ...x, ...r, helped: r.helped.filter((h) => r.actions.includes(h)) } : x) })); onDone() }
+  const save = () => { change((d) => ({ ...d, cravings: d.cravings.map((x) => x.id === id ? { ...x, ...r, helped: r.helped.filter((h) => r.actions.includes(h)) } : x) })); if (c.outcome === 'passed') fly('comet'); onDone() }
   return <div className="pad grow"><Title>{c.outcome === 'passed' ? 'You got through it' : 'What was this one like?'}</Title><p>Fill in what you like. It's how the app learns what helps you.</p>
     <Score label="How strong did it get?" value={r.strength} onChange={(strength) => setR({ ...r, strength })} />
     <Chips label="What set it off?" options={words(TRIGGERS)} value={[r.trigger]} onChange={(t) => setR({ ...r, trigger: r.trigger === t ? '' : t })} />

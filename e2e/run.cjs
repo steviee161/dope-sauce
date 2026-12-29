@@ -91,7 +91,7 @@ const runs = {
       const p = await seeded(b, url, { viewport: { width, height }, colorScheme }), t = `s-${width}-${colorScheme}-x${zoom}-`
       if (zoom > 1) await p.addStyleTag({ content: 'html{font-size:212.5%!important}' })
       await check(p, t + 'home'); await p.tap2('Menu'); await check(p, t + 'menu'); await p.getByRole('button', { name: /^Help/ }).click(); await check(p, t + 'help')
-      for (const n of ['Insights', 'Milestones', 'Reasons and contact', 'Check in', 'I drank', 'Settings', 'Privacy']) { await menu(p, n); ok(await p.getByRole('button', { name: "I'm having a craving" }).isVisible(), n + ' has craving button'); await check(p, t + n.replace(/ /g, '')) }
+      for (const n of ['Your valley', 'Insights', 'Milestones', 'Reasons, plans and contact', 'Check in', 'I drank', 'Settings', 'Privacy']) { await menu(p, n); ok(await p.getByRole('button', { name: "I'm having a craving" }).isVisible(), n + ' has craving button'); await check(p, t + n.replace(/ /g, '')) }
       await menu(p, 'Insights'); await p.screenshot({ path: `${shots}/${t}insights-full.png`, fullPage: true })
       await p.see(/cravings averaged/); await p.see(/Stress comes up most/); await p.see(/Walking came before/)
       await p.tap2("I'm having a craving"); await check(p, t + 'craving')
@@ -118,6 +118,21 @@ const runs = {
     await p.see(/Too many tries/); await p.reload(); await p.see(/Too many tries/)
     await p.evaluate(() => localStorage.clear()); await p.reload(); await p.getByLabel('PIN').fill('2580'); await p.tap2('Unlock'); await p.see('Total sober days')
     await menu(p, 'Settings'); await p.tap2('Delete all data'); await p.tap2('Delete everything'); await p.see('Welcome to Dope Sauce'); await p.reload(); await p.see('Welcome to Dope Sauce')
+  },
+  async flights(b, url) {
+    const p = await seeded(b, url, { reducedMotion: 'no-preference' }), gone = () => p.waitForFunction(() => !document.querySelector('.fly'), null, { timeout: 9000 }), shot = async (n, ms) => { await p.waitForTimeout(ms); ok(await p.locator('.fly.big svg').count() > 0, n + ' flies'); await p.screenshot({ path: `${shots}/fly-${n}.png` }) }
+    await p.clock.setFixedTime(new Date(new Date().setUTCHours(15, 0, 0, 0))); await p.reload(); await p.see('Total sober days')
+    if (await p.getByRole('button', { name: /pledge$/ }).count()) { await p.getByRole('button', { name: /pledge$/ }).click(); await shot('birds', 1300) }
+    // Taps go through while something is in the air.
+    await menu(p, 'Check in'); await p.tap2('Good'); await p.waitForTimeout(250); await p.screenshot({ path: `${shots}/fly-spark.png` }); await p.tap2('3'); await p.tap2('Save check in'); await shot('whale', 1900)
+    await menu(p, 'Reasons, plans and contact'); await p.getByLabel('A reason').fill('Me'); await p.tap2('Add reason'); await shot('plane', 1300)
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'flight widens the page')
+    await p.getByLabel('If', { exact: true }).fill('someone offers'); await p.getByLabel("I'll", { exact: true }).fill('say no thanks'); await p.tap2('Add plan')
+    await menu(p, 'Your valley'); await p.see('41 sober days, 41 trees'); await p.see('Next: a windmill'); await p.getByLabel('What would you like?').fill('Guitar'); await p.getByLabel(/About how much/).fill('800'); await p.tap2('Save goal'); await check(p, 'v-goal'); await p.tap2("I'm having a craving"); await p.see("If someone offers, I'll say no thanks"); ok(!await p.locator('.fly').count(), 'craving mode clears flights'); await p.tap2("I'm ready to finish"); await p.tap2('I opened this by mistake'); await p.see('of $800 for Guitar'); await p.reload(); await p.see('of $800 for Guitar'); await p.waitForTimeout(400); await check(p, 'v-home')
+    await gone(); await p.tap2("I'm having a craving"); await p.tap2("I'm ready to finish"); await p.tap2('It passed'); await p.tap2('Save'); await shot('comet', 850); await gone()
+    await menu(p, 'I drank'); await p.tap2('Continue'); await p.tap2('Social'); await p.tap2('Continue'); await p.tap2('Save'); ok(!await p.locator('.fly').count(), 'nothing flies after a drink')
+    const q = await seeded(b, url, { reducedMotion: 'reduce' }); await menu(q, 'Check in'); await q.tap2('Good'); await q.tap2('3'); await q.tap2('Save check in'); ok(!await q.locator('.fly').count(), 'still with Reduce Motion')
+    const m = await fresh(b, { reducedMotion: 'no-preference' }); await m.goto(url); await m.tap2('Continue in this browser'); await m.tap2('No'); await m.tap2("I've already stopped"); await m.getByLabel('Date and time').fill(new Date(Date.now() - 3 * D).toISOString().slice(0, 16)); await m.tap2('Start my counter'); for (let i = 0; i < 4; i++) await m.tap2('Skip for now'); await m.tap2('Open the app'); await m.waitForTimeout(2300); ok(await m.locator('.fly.big svg').count() > 0, 'balloons'); await m.screenshot({ path: `${shots}/fly-balloons.png` })
   },
   async timer(b, url) {
     const p = await fresh(b); await p.clock.install({ time: new Date('2026-03-06T20:00:00-05:00') }); await p.goto(url); await p.tap2('Continue in this browser'); await p.tap2('No'); await p.tap2("I've already stopped"); await p.tap2('Start my counter')

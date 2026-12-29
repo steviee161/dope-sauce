@@ -14,6 +14,8 @@ A private, offline sobriety app for one person. Data stays in IndexedDB on the d
 2. Open the address in Safari, tap Share, then Add to Home Screen.
 3. Open it once from the icon while online. After that it works offline.
 
+Updates download when the app opens or comes back, and show the next time it launches.
+
 Keep the same address. Data belongs to the address, so moving hosts means exporting and importing.
 
 ## Where things are

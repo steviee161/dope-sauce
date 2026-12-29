@@ -17,7 +17,11 @@ export interface Settings {
   onboarding: number | 'done'
   lastExportAt: number | null
   lock: Lock | null
+  goal: { name: string; cost: number } | null
+  /** "If `when`, I'll `then`." Kept here so older installs need no database upgrade. */
+  plans: Plan[]
 }
+export interface Plan { id: string; when: string; then: string }
 export interface Streak { id: string; start: number; zone: string; end: number | null }
 export interface Slip { id: string; streakId: string | null; startedAt: number; stoppedAt: number | null; zone: string; what: string; trigger: string; plan: string }
 export interface Craving {
@@ -39,7 +43,7 @@ export interface Data {
 }
 export const defaultSettings: Settings = {
   id: 'app', status: 'not_started', risk: null, riskAt: null, weeklySpend: null, triggerTimes: [],
-  theme: 'auto', onboarding: 0, lastExportAt: null, lock: null,
+  theme: 'auto', onboarding: 0, lastExportAt: null, lock: null, goal: null, plans: [],
 }
 export const emptyData = (): Data => ({
   settings: { ...defaultSettings }, streaks: [], slips: [], cravings: [], checkIns: [], pledges: [],

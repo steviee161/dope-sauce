@@ -8,7 +8,7 @@ import { Back, Btn, Chips, Field, Problem, Title } from '../ui'
 import { PinEditor, PinTruth, SpendEditor } from './Personal'
 
 export function Settings() {
-  const { data, set, change, go } = useStore(), s = data.settings, streak = currentStreak(data)
+  const { data, set, change, replace, go } = useStore(), s = data.settings, streak = currentStreak(data)
   const [start, setStart] = useState(() => toInput(streak?.start ?? Date.now(), deviceZone())), [startMsg, setStartMsg] = useState(''), [startBad, setStartBad] = useState('')
   const [pin, setPin] = useState(false), [msg, setMsg] = useState(''), [bad, setBad] = useState('')
   const [incoming, setIncoming] = useState<Data | null>(null), [erase, setErase] = useState(false), file = useRef<HTMLInputElement>(null)
@@ -44,14 +44,18 @@ export function Settings() {
     }} />
     <Problem>{bad}</Problem><p role="status">{msg}</p>
     {incoming && <div className="card"><h2>Replace everything on this phone?</h2><p>The backup has {incoming.streaks.length} {incoming.streaks.length === 1 ? 'streak' : 'streaks'}, {incoming.cravings.length} {incoming.cravings.length === 1 ? 'craving' : 'cravings'} and {incoming.checkIns.length} {incoming.checkIns.length === 1 ? 'check in' : 'check ins'}. Your PIN stays the same.</p>
-      <Btn kind="fill" onClick={() => { change((d) => ({ ...incoming, settings: { ...incoming.settings, lock: d.settings.lock } })); setIncoming(null); go('home') }}>Replace my data</Btn><Btn kind="text" onClick={() => setIncoming(null)}>Cancel</Btn></div>}
+      <Btn kind="fill" onClick={async () => { try { await replace((d) => ({ ...incoming, settings: { ...incoming.settings, lock: d.settings.lock } })); setIncoming(null); go('home') } catch { setBad("The backup couldn't be saved. Nothing was changed.") } }}>Replace my data</Btn><Btn kind="text" onClick={() => setIncoming(null)}>Cancel</Btn></div>}
     <h2 className="gap">Delete all data</h2><Eraser open={erase} setOpen={setErase} /></div>
 }
 export function Eraser({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
-  const { change, go } = useStore()
+  const { replace, go } = useStore(), [bad, setBad] = useState('')
   if (!open) return <Btn onClick={() => setOpen(true)}>Delete all data</Btn>
   return <div className="card"><h2>Delete everything on this phone?</h2><p>This removes your streaks, history, reasons, photos, contact and PIN. It can't be undone. Backups you exported aren't affected.</p>
-    <Btn kind="fill" onClick={() => { try { localStorage.clear() } catch { /* storage is off */ } change(emptyData); go('home') }}>Delete everything</Btn><Btn kind="text" onClick={() => setOpen(false)}>Cancel</Btn></div>
+    <Btn kind="fill" onClick={async () => {
+      try { await replace(emptyData) } catch { return setBad("Your data couldn't be deleted. Close the app and try again.") }
+      try { localStorage.clear() } catch { /* storage is off */ }
+      go('home')
+    }}>Delete everything</Btn><Problem>{bad}</Problem><Btn kind="text" onClick={() => setOpen(false)}>Cancel</Btn></div>
 }
 export function Privacy() {
   return <div className="pad"><Back /><Title>Privacy</Title>

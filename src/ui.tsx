@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { spark } from './fly'
+import { Growth } from './scene'
 import { useStore } from './store'
 import type { Contact } from './types'
 
@@ -10,10 +12,11 @@ export function Title({ children }: { children: ReactNode }) {
 export function Btn({ kind = 'out', ...p }: { kind?: 'fill' | 'out' | 'text' } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...p} className={`btn ${kind} ${p.className ?? ''}`} />
 }
-export function Chips({ label, options, value, onChange }: { label: string; options: readonly { id: string; label: string }[]; value: string[]; onChange: (id: string) => void }) {
+/** `quiet` turns off the sparks, for moments that aren't a win. */
+export function Chips({ label, options, value, onChange, quiet }: { quiet?: boolean; label: string; options: readonly { id: string; label: string }[]; value: string[]; onChange: (id: string) => void }) {
   const id = useId()
   return <div className="field"><p className="label" id={id}>{label}</p><div role="group" aria-labelledby={id} className="chips">
-    {options.map((o) => <button type="button" key={o.id} className="chip" aria-pressed={value.includes(o.id)} onClick={() => onChange(o.id)}>{o.label}</button>)}
+    {options.map((o) => <button type="button" key={o.id} className="chip" aria-pressed={value.includes(o.id)} onClick={(e) => { if (!quiet && !value.includes(o.id)) spark(e.currentTarget); onChange(o.id) }}>{o.label}</button>)}
   </div></div>
 }
 export const words = (w: readonly string[]) => w.map((x) => ({ id: x, label: x }))
@@ -21,7 +24,7 @@ export const toggle = <T,>(list: T[], x: T) => list.includes(x) ? list.filter((y
 export function Score({ label, value, onChange }: { label: string; value: number | null; onChange: (n: number) => void }) {
   const id = useId()
   return <div className="field"><p className="label" id={id}>{label}</p><div role="group" aria-labelledby={id} className="score">
-    {Array.from({ length: 11 }, (_, n) => <button type="button" key={n} className="chip" aria-pressed={value === n} onClick={() => onChange(n)}>{n}</button>)}
+    {Array.from({ length: 11 }, (_, n) => <button type="button" key={n} className="chip" aria-pressed={value === n} onClick={(e) => { if (value !== n) spark(e.currentTarget); onChange(n) }}>{n}</button>)}
   </div><p className="ends"><span>0 is none</span><span>10 is the strongest</span></p></div>
 }
 export function Field({ label, hint, area, ...p }: { label: string; hint?: string; area?: boolean } & React.InputHTMLAttributes<HTMLInputElement> & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -44,10 +47,13 @@ const clean = (p: string) => p.replace(/[^\d+*#,;]/g, '')
 export const callLink = (c: Contact) => `tel:${clean(c.phone)}`
 export const textLink = (c: Contact) => `sms:${clean(c.phone)}?&body=${encodeURIComponent(c.message)}`
 
-export function Sky({ progress = 0.5, children }: { progress?: number; children?: ReactNode }) {
-  return <div className="sky"><i className="sunrise" style={{ top: `${58 - 46 * progress}%` }} /><svg viewBox="0 0 390 230" preserveAspectRatio="none" aria-hidden="true">
+export function Sky({ progress = 0.5, total = 0, tall, children }: { progress?: number; total?: number; tall?: boolean; children?: ReactNode }) {
+  const g = Growth({ total })
+  return <div className={tall ? 'sky tall' : 'sky'}><i className="sunrise" style={{ top: `${58 - 46 * progress}%` }} /><svg viewBox="0 0 390 230" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 158C70 118 130 140 200 150S330 116 390 146V230H0Z" fill="var(--r1)" />
+    {g.far}
     <path d="M0 192C80 160 150 196 230 182S340 170 390 186V230H0Z" fill="var(--r2)" />
+    {g.near}{g.water}
     <path d="M0 214C110 198 260 220 390 206V231H0Z" fill="var(--bg)" />
   </svg>{children}</div>
 }

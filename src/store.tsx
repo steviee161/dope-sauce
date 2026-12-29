@@ -5,11 +5,13 @@ import { currentStreak } from './logic/streaks'
 import { deviceZone } from './logic/time'
 import { emptyData, type Data, type Settings } from './types'
 
-export type View = 'home' | 'menu' | 'insights' | 'milestones' | 'reasons' | 'help' | 'settings' | 'privacy' | 'checkin' | 'craving' | 'log' | 'slip' | 'start'
+export type View = 'home' | 'menu' | 'insights' | 'milestones' | 'reasons' | 'valley' | 'help' | 'settings' | 'privacy' | 'checkin' | 'craving' | 'log' | 'slip' | 'start'
 interface Store {
   data: Data; view: View; saving: 'ok' | 'off'
   go: (v: View) => void
   change: (f: (d: Data) => Data) => void
+  /** For delete and import: shows the result only once it's safely stored. Rejects if it couldn't be. */
+  replace: (f: (d: Data) => Data) => Promise<void>
   set: (s: Partial<Settings>) => void
 }
 const Ctx = createContext<Store>(null!)
@@ -31,9 +33,15 @@ export function Provider({ children }: { children: ReactNode }) {
     setData(next)
     db.persist(prev, next).catch(() => setSaving('off'))
   }, [])
+  const replace = useCallback(async (f: (d: Data) => Data) => {
+    const prev = latest.current!, next = f(prev)
+    if (saving === 'ok') await db.persist(prev, next)
+    latest.current = next
+    setData(next)
+  }, [saving])
   const set = useCallback((s: Partial<Settings>) => change((d) => ({ ...d, settings: { ...d.settings, ...s } })), [change])
   if (!data) return null
-  return <Ctx.Provider value={{ data, view, saving, go: setView, change, set }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ data, view, saving, go: setView, change, replace, set }}>{children}</Ctx.Provider>
 }
 
 export function useNow(every = 1000) {

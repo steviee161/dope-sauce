@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react'
+import { fly } from '../fly'
 import { canLock, makeLock } from '../lock'
 import { TIMES } from '../logic/actions'
 import { newId, useStore } from '../store'
 import { Back, Btn, Chips, Field, Problem, Title, toggle, words } from '../ui'
+
+import { PlansEditor } from './Valley'
 
 /** Redrawing the photo shrinks it and drops location data. */
 async function shrink(file: File): Promise<string> {
@@ -26,6 +29,7 @@ export function ReasonsEditor({ onNext }: { onNext?: () => void }) {
   const add = () => {
     if (!text.trim() && !photo) return setProblem('Write a reason or choose a photo.')
     change((d) => ({ ...d, reasons: [...d.reasons, { id: newId(), text: text.trim(), photo, order: Date.now() }] }))
+    fly('plane')
     setText(''); setPhoto(null); setProblem('')
   }
   return <>
@@ -55,6 +59,7 @@ export function ContactEditor({ onSaved, button = 'Save contact' }: { onSaved?: 
   const save = () => {
     if (!name.trim() || (phone.match(/\d/g)?.length ?? 0) < 3) return setProblem('Enter a name and a phone number.')
     change((d) => ({ ...d, contact: { id: 'contact', name: name.trim(), phone: phone.trim(), message: message.trim() } }))
+    fly('plane')
     setProblem(''); setSaved(true); onSaved?.()
   }
   return <>
@@ -101,6 +106,6 @@ export function PinEditor({ onSaved, button = 'Set PIN' }: { onSaved?: () => voi
 export const PinTruth = () => <p>A PIN hides the app from someone holding your phone. It doesn't encrypt your data, and it can't be recovered. If you forget it, you'll have to erase the app and import a backup.</p>
 
 export function Reasons() {
-  return <div className="pad"><Back /><Title>Reasons and contact</Title>
-    <h2>My reasons</h2><ReasonsEditor /><h2 className="gap">Trusted contact</h2><ContactEditor /></div>
+  return <div className="pad"><Back /><Title>Reasons, plans and contact</Title>
+    <h2>My reasons</h2><ReasonsEditor /><h2 className="gap">My plans</h2><PlansEditor /><h2 className="gap">Trusted contact</h2><ContactEditor /></div>
 }

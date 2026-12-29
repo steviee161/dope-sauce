@@ -4,6 +4,7 @@ import { addDays, dateKey, DAY, diaryDate, fromInput, toInput } from '../src/log
 import { milestoneAt, milestoneState, moneySaved, span, totals } from '../src/logic/streaks'
 import { applySlip, earliestStart } from '../src/logic/actions'
 import { dayState, rankActions, riskyTimes, topTriggers, trend, whatWorks } from '../src/logic/insights'
+import { dailyLine, nextLandmark, treeCount } from '../src/logic/valley'
 import { exportJson, parseBackup } from '../src/logic/backup'
 
 const NY = 'America/New_York', H = 3_600_000
@@ -138,10 +139,24 @@ describe('insights', () => {
   })
 })
 
+describe('valley', () => {
+  it('never shrinks as days add up', () => {
+    for (let n = 1; n < 2000; n++) expect(treeCount(n)).toBeGreaterThanOrEqual(treeCount(n - 1))
+    expect([0, 1, 45, 52].map(treeCount)).toEqual([0, 1, 45, 46])
+    expect(nextLandmark(7)?.days).toBe(14); expect(nextLandmark(365)).toBeNull()
+  })
+  it('always has a line for the day, and uses every reason', () => {
+    const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10))
+    for (const r of [[], ['a'], ['a', 'b', 'c']]) for (const d of days) expect(dailyLine(d, r).text).toBeTruthy()
+    expect(new Set(days.map((d) => dailyLine(d, ['a', 'b', 'c'])).filter((x) => x.own).map((x) => x.text)).size).toBe(3)
+  })
+})
+
 describe('export and import', () => {
   const full = () => {
     const d = emptyData(), a = t('2026-01-01T12:00:00Z')
     d.settings = { ...d.settings, onboarding: 'done', status: 'stopped', weeklySpend: 90, lock: { salt: 'a', hash: 'b' } }
+    d.settings.goal = { name: 'Trip', cost: 500 }; d.settings.plans = [{ id: 'p', when: 'offered', then: 'say no' }]
     d.streaks = [streak(a, a + DAY), streak(a + 2 * DAY)]
     d.slips = [slip({ startedAt: a + DAY, stoppedAt: a + 2 * DAY, what: 'Party ünïcode 🌅' })]
     d.cravings = [crave(1, a)]; d.checkIns = [{ id: '2026-01-01', at: a, mood: 3, craving: 0, trigger: '', note: '' }]
@@ -158,7 +173,12 @@ describe('export and import', () => {
     expect(back).toEqual({ ...d, settings: { ...d.settings, lock: null } })
     expect(exportJson(d, 1)).not.toContain('"salt"')
   })
+  it('accepts a backup from before goals and plans', () => {
+    const back = parseBackup(edit((x) => { delete x.data.settings.goal; delete x.data.settings.plans }))
+    expect(back.settings).toMatchObject({ goal: null, plans: [], weeklySpend: 90 })
+  })
   it.each([
+    ['a broken plan', edit((x) => { x.data.settings.plans = [{ id: 1 }] })],
     ['not JSON', 'nope'], ['another file', '{"a":1}'], ['another version', edit((x) => { x.version = 9 })],
     ['a missing table', edit((x) => { delete x.data.slips })], ['a bad date', edit((x) => { x.data.streaks[0].start = 'x' })],
     ['a bad zone', edit((x) => { x.data.streaks[0].zone = 'Mars/One' })], ['a remote photo', edit((x) => { x.data.reasons[0].photo = 'https://evil.example/x.png' })],

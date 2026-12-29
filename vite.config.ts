@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => mode === 'preview'
     build: { assetsInlineLimit: 0 }, // inlined fonts would break the content security policy
     plugins: [react(), csp, VitePWA({
       registerType: 'autoUpdate', injectRegister: 'script-defer',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'], cleanupOutdatedCaches: true },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true },
       manifest: {
         name: 'Dope Sauce', short_name: 'Dope Sauce', id: './', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
         background_color: '#FFF3EC', theme_color: '#FFF3EC',
