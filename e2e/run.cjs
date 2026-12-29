@@ -124,7 +124,7 @@ const runs = {
     await p.clock.setFixedTime(new Date(new Date().setUTCHours(15, 0, 0, 0))); await p.reload(); await p.see('Total sober days')
     if (await p.getByRole('button', { name: /pledge$/ }).count()) { await p.getByRole('button', { name: /pledge$/ }).click(); await shot('birds', 1300) }
     // Taps go through while something is in the air.
-    await menu(p, 'Check in'); await p.tap2('Good'); await p.waitForTimeout(250); await p.screenshot({ path: `${shots}/fly-spark.png` }); await p.tap2('3'); await p.getByRole('button', { name: 'Save check in' }).scrollIntoViewIfNeeded(); await p.tap2('Save check in'); await p.see('You checked in. That is you showing up for yourself.'); ok(await p.evaluate(() => scrollY === 0), 'home opens at the top'); await shot('whale', 1900)
+    await menu(p, 'Check in'); await p.tap2('Good'); await p.waitForTimeout(250); await p.screenshot({ path: `${shots}/fly-spark.png` }); await p.tap2('3'); await p.getByRole('button', { name: 'Save check in' }).scrollIntoViewIfNeeded(); await p.tap2('Save check in'); await p.see('You checked in. Look who has their shit together.'); ok(await p.evaluate(() => scrollY === 0), 'home opens at the top'); await shot('whale', 1900)
     await menu(p, 'Reasons, plans and contact'); await p.getByLabel('A reason').fill('Me'); await p.tap2('Add reason'); await shot('plane', 1300)
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'flight widens the page')
     await p.getByLabel('If', { exact: true }).fill('someone offers'); await p.getByLabel("I'll", { exact: true }).fill('say no thanks'); await p.tap2('Add plan')

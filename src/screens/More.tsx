@@ -15,7 +15,7 @@ export function CheckIn() {
   const [mood, setMood] = useState(old?.mood ?? 0), [craving, setCraving] = useState<number | null>(old?.craving ?? null), [trigger, setTrigger] = useState(old?.trigger ?? ''), [note, setNote] = useState(old?.note ?? ''), [problem, setProblem] = useState('')
   const save = () => {
     if (!mood || craving === null) return setProblem('Pick a mood and a craving number.')
-    change((d) => ({ ...d, checkIns: [...d.checkIns.filter((c) => c.id !== id), { id, at: Date.now(), mood, craving, trigger, note: note.trim() }] })); praise(mood <= 2 ? "Rough day, and you still showed up. That's strength." : 'You checked in. That is you showing up for yourself.'); fly('whale'); go('home')
+    change((d) => ({ ...d, checkIns: [...d.checkIns.filter((c) => c.id !== id), { id, at: Date.now(), mood, craving, trigger, note: note.trim() }] })); praise(mood <= 2 ? "Shit day, and you still showed up. That's tough as hell." : 'You checked in. Look who has their shit together.'); fly('whale'); go('home')
   }
   return <div className="pad"><Title>How was today?</Title>
     <Chips label="Mood" options={MOODS.map((label, i) => ({ id: String(i + 1), label }))} value={[String(mood)]} onChange={(m) => setMood(Number(m))} />

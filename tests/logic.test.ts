@@ -4,7 +4,7 @@ import { addDays, dateKey, DAY, diaryDate, fromInput, toInput } from '../src/log
 import { milestoneAt, milestoneState, moneySaved, span, totals } from '../src/logic/streaks'
 import { applySlip, earliestStart } from '../src/logic/actions'
 import { dayState, rankActions, riskyTimes, topTriggers, trend, whatWorks } from '../src/logic/insights'
-import { affirm, personal } from '../src/logic/affirm'
+import { affirm, COUNTING, personal } from '../src/logic/affirm'
 import { nextLandmark, treeCount } from '../src/logic/valley'
 import { exportJson, parseBackup } from '../src/logic/backup'
 
@@ -153,17 +153,17 @@ describe('affirmations', () => {
   it('uses real numbers', () => {
     const d = { ...emptyData(), streaks: [streak(a)], cravings: [crave(1, a), crave(2, a)] }; d.settings = { ...d.settings, weeklySpend: 70 }
     const p = personal(d, a + 2 * DAY + H)
-    expect(p).toContain('49 hours without a drink. Every one of them was you.'); expect(p).toContain("You've outlasted 2 cravings. You can outlast the next one."); expect(p).toContain('$20 still in your pocket. You kept that.'); expect(p).toContain('3 days is almost yours. Look at you go.')
-    expect(p.join()).not.toContain('longest')
+    expect(p).toContain('49 hours without a drink. Every damn one was you.'); expect(p).toContain('2 cravings came for you. You kicked all their asses.'); expect(p).toContain("$20 the bar didn't get. Suckers."); expect(p).toContain('3 days is right there. Go get that bastard.')
+    expect(p.join()).not.toContain('Longest')
   })
   it('never claims a streak that is not running', () => {
     const lines = [...run({ ...emptyData(), streaks: [streak(a, a + 5 * DAY)] }, a + 9 * DAY), ...run({ ...emptyData(), streaks: [streak(a + 9 * DAY)] }, a)]
-    for (const l of lines) expect(l).not.toMatch(/without a drink|doing this|still going|You did that|promise/)
-    expect(lines).toContain('5 sober days. Still yours. Always will be.')
+    for (const l of lines) { expect(COUNTING).not.toContain(l); expect(l).not.toMatch(/without a drink|You did that/) }
+    expect(lines).toContain('5 sober days. Still yours. Nobody can take that shit back.')
   })
   it('is gentle after a rough check in', () => {
     const d = { ...emptyData(), streaks: [streak(a)], checkIns: [{ id: '2026-01-03', at: a, mood: 1, craving: 5, trigger: '', note: '' }] }
-    expect(run(d, a + 2 * DAY).some((l) => /Damn|easier/.test(l))).toBe(false)
+    expect(run(d, a + 2 * DAY).some((l) => COUNTING.includes(l))).toBe(false)
   })
 })
 

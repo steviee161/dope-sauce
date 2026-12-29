@@ -88,8 +88,8 @@ export function LogForm({ id, locked, onDone }: { id: string; locked?: boolean; 
   const { data, change } = useStore(), c = data.cravings.find((x) => x.id === id)
   const [r, setR] = useState(() => ({ strength: c?.strength ?? null, trigger: c?.trigger ?? '', actions: c?.actions ?? [], helped: c?.helped ?? [], note: c?.note ?? '' }))
   if (!c) return null
-  const save = () => { change((d) => ({ ...d, cravings: d.cravings.map((x) => x.id === id ? { ...x, ...r, helped: r.helped.filter((h) => r.actions.includes(h)) } : x) })); if (c.outcome === 'passed') { praise('You just beat a craving. Feel that? That was you.'); fly('comet') } onDone() }
-  return <div className="pad grow"><Title>{c.outcome === 'passed' ? 'You got through it' : 'What was this one like?'}</Title><p>Fill in what you like. It's how the app learns what helps you.</p>
+  const save = () => { change((d) => ({ ...d, cravings: d.cravings.map((x) => x.id === id ? { ...x, ...r, helped: r.helped.filter((h) => r.actions.includes(h)) } : x) })); if (c.outcome === 'passed') { praise('You just beat the shit out of a craving.'); fly('comet') } onDone() }
+  return <div className="pad grow"><Title>{c.outcome === 'passed' ? 'Kicked its ass' : 'What was this one like?'}</Title><p>Fill in what you like. It's how the app learns what helps you.</p>
     <Score label="How strong did it get?" value={r.strength} onChange={(strength) => setR({ ...r, strength })} />
     <Chips label="What set it off?" options={words(TRIGGERS)} value={[r.trigger]} onChange={(t) => setR({ ...r, trigger: r.trigger === t ? '' : t })} />
     <Chips label="What did you try?" options={ACTIONS} value={r.actions} onChange={(a) => setR({ ...r, actions: toggle(r.actions, a as ActionId) })} />

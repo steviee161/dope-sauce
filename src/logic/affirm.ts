@@ -3,40 +3,80 @@ import { currentStreak, milestoneLabel, milestoneState, moneySaved, streakSpan, 
 import { DAY } from './time'
 
 /** Only shown while a streak is running, so they are always true. */
-const COUNTING = [
-  "Look at you. You're actually doing this.", "You're stronger than you give yourself credit for.", 'You keep choosing yourself. It shows.', 'This is hard, and you are doing it anyway.',
-  'Be proud of this. Seriously.', "You didn't get lucky. You did the work.", 'You are allowed to feel good about today.', 'You showed up again. That is who you are now.',
-  'Not everyone can do what you are doing right now.', 'You are keeping a promise to yourself.', 'The person you wanted to be? Already here.', "You've got this. You've had it the whole time.",
-  'You said no to the easy thing. That takes guts.', 'Someday someone will ask how you did it.', 'You are worth every bit of this effort.', "Nobody handed you this. You're earning it.",
-  "You're making it look easier than it is.", 'Every hour you hold is an hour you won.', 'You deserve the life you are building.', 'Quiet wins are still wins. This is a big one.',
-  "You're braver than the version of you that was scared to start.", 'You are not behind. You are right on time.', 'Your word to yourself means something.', "Damn right you're still going.",
+export const COUNTING = [
+  "Holy shit, look at you go.",
+  "You're a goddamn machine.",
+  "Booze can kiss your ass.",
+  "Not drinking? In this economy? Badass.",
+  "You're sober as hell and it looks good on you.",
+  "Some people climb Everest. You skipped happy hour. Harder.",
+  "Zero drunk texts sent. You're fucking welcome, everyone.",
+  "Your liver would like to buy you dinner.",
+  "You told alcohol to fuck off and it's still crying.",
+  "Damn right you're still going.",
+  "You're the main character and the bar is closed.",
+  "This shit is hard. You're harder.",
+  "Tomorrow-morning you is going to be so goddamn smug.",
+  "You remember last night. All of it. Fancy.",
+  "Nobody's peeling you off a floor today. Growth.",
+  "You stubborn, beautiful bastard. Keep it up.",
+  "Wine is just grape juice with an attitude problem.",
+  "Alcohol had a good run. You had a better idea.",
+  "You're doing the hard thing without even being an asshole about it.",
+  "Be proud of this. I'm not fucking around.",
+  "Whoever said you couldn't do this can eat shit.",
+  "You could teach a class in not giving in.",
+  "Hangovers hate this one weird trick: you.",
+  "You didn't get lucky. You did the damn work.",
+  "Beer called. You let that fucker ring.",
+  "Quiet night, clear head, zero bullshit. Nice.",
+  "You're so much tougher than a fermented potato.",
+  "Somebody get this legend a sparkling water.",
 ]
-const PAUSED = [
-  "You're here. That's the part that matters.", 'You are not starting from nothing. You know things now.', 'You are bigger than one bad night.', 'You came back. That takes guts.',
-  'Nothing about you is broken.', 'You are worth another try. And another after that.', "You've done hard things before. You can do this one.", 'You still get to choose what happens next.',
+export const PAUSED = [
+  "So shit happened. You're still here. Good.",
+  "One bad night doesn't get to run the damn show.",
+  "You came back. That takes some serious guts.",
+  "You're not back at zero. You know way too much now.",
+  "Nothing about you is broken. Some nights just suck.",
+  "You're worth another shot. The non-tequila kind.",
+  "Fuck perfect. Just keep showing up.",
+  "You've done harder shit than this.",
+  "You still get to decide what happens next. Hell yes.",
 ]
-const ROUGH = ["Rough day, and you're still here. That's strength.", 'You got through a hard one. Be kind to yourself tonight.', 'You carried a lot today. You can put it down now.']
+const ROUGH = [
+  "Today was a bastard. You're still standing.",
+  "That day can go straight to hell. You did fine.",
+  "Shit day. You got through it anyway. Go easy on yourself.",
+  "You carried a lot today. Put that crap down for the night.",
+]
 export const CRAVING = [
-  "You don't have to fight it. Just let the next minute go by.", 'You are in charge here, not the craving.', 'You are doing the hard part right now.', 'Look, another minute gone. That was you.', 'You are stronger than this feeling.', 'You can want it and still not have it.',
+  "Let it bitch and moan. It'll wear itself out.",
+  "You're in charge here. Not this little shit.",
+  "This is the hard part, and you're fucking doing it.",
+  "Look at that, another minute gone. Suck it, craving.",
+  "It's a feeling. It doesn't get a damn vote.",
+  "You can want it and still tell it to piss off.",
+  "Breathe. You've got this bastard outnumbered.",
 ]
 
 /** Lines built from the person's own record. */
 export function personal(d: Data, now: number): string[] {
   const s = currentStreak(d), out: string[] = [], t = totals(d.streaks, now), passed = d.cravings.filter((c) => c.outcome === 'passed').length
-  if (passed > 0) out.push(passed === 1 ? "You've outlasted a craving. You can outlast the next one." : `You've outlasted ${passed} cravings. You can outlast the next one.`)
+  if (passed > 0) out.push(passed === 1 ? "One craving came for you. You kicked its ass." : `${passed} cravings came for you. You kicked all their asses.`)
   if (!s || s.start > now) {
-    if (t.total > 0) out.push(`${t.total} sober ${t.total === 1 ? 'day' : 'days'}. Still yours. Always will be.`)
+    if (t.total > 0) out.push(`${t.total} sober ${t.total === 1 ? 'day' : 'days'}. Still yours. Nobody can take that shit back.`)
     return out
   }
   const x = streakSpan(s, now), hours = Math.floor((now - s.start) / 3_600_000), m = milestoneState(s, now), saved = moneySaved(d.settings.weeklySpend, t.exact)
-  if (hours >= 1) out.push(hours === 1 ? 'One hour without a drink. That was you.' : `${hours.toLocaleString('en-US')} hours without a drink. Every one of them was you.`)
-  if (x.days === 0) out.push('You started. Most people never get this far.')
-  if (x.days >= 1) out.push(`${x.days} ${x.days === 1 ? 'day' : 'days'}. You did that. Nobody else.`)
-  if (d.slips.length && x.days >= 1) out.push('You got back up. That says everything about you.')
-  if (d.streaks.length > 1 && x.days >= 2 && x.days === t.longest && d.streaks.every((o) => o === s || streakSpan(o, now).days < x.days)) out.push('This is your longest streak ever. You just beat yourself.')
-  if (m.nextAt - now < DAY) out.push(`${milestoneLabel(m.next)} is almost yours. Look at you go.`)
-  if (saved !== null && saved >= 5) out.push(`$${Math.floor(saved).toLocaleString('en-US')} still in your pocket. You kept that.`)
-  for (const r of d.reasons) if (r.text && r.text.length <= 60) out.push(`“${r.text}” That's why you're here, and you're doing it.`)
+  if (hours >= 1) out.push(hours === 1 ? 'One hour without a drink. Hell of a start.' : `${hours.toLocaleString('en-US')} hours without a drink. Every damn one was you.`)
+  if (x.days === 0) out.push("You fucking started. That's the scary part done.")
+  if (x.days >= 1) out.push(`${x.days} ${x.days === 1 ? 'day' : 'days'}. You did that shit.`)
+  if (d.slips.length && x.days >= 1) out.push('You got knocked on your ass and got back up. Legend.')
+  if (d.streaks.length > 1 && x.days >= 2 && x.days === t.longest && d.streaks.every((o) => o === s || streakSpan(o, now).days < x.days)) out.push('Longest streak ever. Past you is pissed.')
+  if (m.nextAt - now < DAY) out.push(`${milestoneLabel(m.next)} is right there. Go get that bastard.`)
+  if (saved !== null && saved >= 5) out.push(`$${Math.floor(saved).toLocaleString('en-US')} the bar didn't get. Suckers.`)
+  for (const r of d.reasons) if (r.text && r.text.length <= 60) out.push(`“${r.text}” That's why. And you're fucking doing it.`)
   return out
 }
 

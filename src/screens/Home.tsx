@@ -35,7 +35,7 @@ export function Home() {
   const act = open ? <><p>You had a craving {when(open.startedAt)}</p><Btn kind="fill" onClick={() => go(reach ? 'craving' : 'log')}>{reach ? 'Go back to it' : 'Say how it went'}</Btn></>
     : !streak ? <Btn kind="fill" onClick={() => go('start')}>Start my counter</Btn>
     : evening ? checked ? <Btn onClick={() => go('checkin')}>Change today's check in</Btn> : <Btn kind="fill" onClick={() => go('checkin')}>Do the evening check in</Btn>
-    : pledged ? <p className="done">You pledged today. That's you keeping your word.</p> : <Btn kind="fill" onClick={pledge}>Make {hour < 12 ? "this morning's" : "today's"} pledge</Btn>
+    : pledged ? <p className="done">Pledge made. Today doesn't stand a damn chance.</p> : <Btn kind="fill" onClick={pledge}>Make {hour < 12 ? "this morning's" : "today's"} pledge</Btn>
 
   return <><Poster hour={hour} total={t.total} progress={ms?.progress ?? 0.1}>
     {!streak ? <><h1 className="idle" tabIndex={-1}>Whenever you're ready</h1><p>Your counter hasn't started. Everything else works now.</p></>
@@ -65,7 +65,7 @@ function Celebrate({ days }: { days: number }) {
   }))
   return <><Sky progress={1} total={totals(data.streaks, Date.now()).total} /><div className="pad home party">
     <Title>{milestoneLabel(days)}</Title>
-    <p className="lead">You got here on {new Date(milestoneAt(streak, days)).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}. That was all you. Be proud of it.</p>
+    <p className="lead">You got here on {new Date(milestoneAt(streak, days)).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}. That was all you. Holy shit.</p>
     {due.map((n) => <blockquote className="card" key={n.id}><h2>From you, {new Date(n.writtenAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</h2><p>{n.text}</p></blockquote>)}
     {fact && <p className="fact">{fact.text} <a href={fact.source.url} target="_blank" rel="noreferrer">{fact.source.name}</a></p>}
     <Field area label="A note to your future self" hint={`You'll see it at ${milestoneLabel(next)}. Optional.`} value={text} onChange={(e) => setText(e.target.value)} />
