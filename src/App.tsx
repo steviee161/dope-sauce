@@ -4,6 +4,7 @@ import { useNow, useStore } from './store'
 import { Btn, Dock, Field, Problem, Sky, Title } from './ui'
 import { Craving, LateLog } from './screens/Craving'
 import { Home } from './screens/Home'
+import { paintBar } from './screens/Poster'
 import { CheckIn, Help, Insights, Menu, Milestones } from './screens/More'
 import { Onboarding } from './screens/Onboarding'
 import { Reasons } from './screens/Personal'
@@ -30,7 +31,7 @@ export function App() {
     const f = () => {
       const dark = s.theme === 'dark' || (s.theme === 'auto' && mq.matches)
       root.className = dark ? 'dark' : 'light'
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1C1124' : '#FFF3EC')
+      paintBar()
     }
     f(); mq.addEventListener('change', f)
     return () => mq.removeEventListener('change', f)

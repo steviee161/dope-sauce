@@ -24,4 +24,5 @@ Keep the same address. Data belongs to the address, so moving hosts means export
 - `src/facts.ts` health notes and their sources
 - `src/style.css` colors for both modes
 - `scripts/icons.py` the lime green icon
-- `docs/design.html` the approved design, from before the app was renamed
+- `src/logic/affirm.ts` every affirmation, easy to edit
+- `docs/design.html` the first design, before the rename and the brighter look

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { CRAVING } from '../logic/affirm'
+import { praise } from './Poster'
 import { fly, land } from '../fly'
 import { ACTIONS, QUICK, TRIGGERS } from '../logic/actions'
 import { rankActions } from '../logic/insights'
@@ -67,7 +69,7 @@ export function Craving({ locked, onExit }: { locked?: boolean; onExit: (o: 'don
     <h1 className="step" tabIndex={-1}>{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} left</h1>
     <svg className="wave" viewBox="0 0 390 124" aria-hidden="true"><path d={WAVE} fill="none" stroke="var(--ctl)" strokeWidth="3" /><circle cx={x} cy={waveY(x)} r="10" fill="var(--sun)" /></svg>
     <Breath key={round} from={round} into={into} />
-    <p>{tip && TIPS[tip] ? TIPS[tip] : "You don't have to fight it. Just let the next minute go by."}</p>
+    <p className="cheer">{tip && TIPS[tip] ? TIPS[tip] : CRAVING[Math.floor(Math.max(0, now - round) / 20_000) % CRAVING.length]}</p>
     <div className="acts" role="group" aria-label="Things to try">{best.map((a) => <button key={a.id} className="chip" aria-pressed={!!row?.actions.includes(a.id)} onClick={() => act(a.id)}>{a.label}</button>)}</div>
     {!locked && best[0].used >= 4 && best[0].passed > 0 && <p className="hint">{best[0].past} came before {best[0].passed} of {best[0].used} cravings passing.</p>}
     {plans.length > 0 && <ul className="plain" aria-label="My plans">{plans.map((p) => <li className="reason" key={p.id}><span>If {p.when}, I'll {p.then}</span></li>)}</ul>}
@@ -86,7 +88,7 @@ export function LogForm({ id, locked, onDone }: { id: string; locked?: boolean; 
   const { data, change } = useStore(), c = data.cravings.find((x) => x.id === id)
   const [r, setR] = useState(() => ({ strength: c?.strength ?? null, trigger: c?.trigger ?? '', actions: c?.actions ?? [], helped: c?.helped ?? [], note: c?.note ?? '' }))
   if (!c) return null
-  const save = () => { change((d) => ({ ...d, cravings: d.cravings.map((x) => x.id === id ? { ...x, ...r, helped: r.helped.filter((h) => r.actions.includes(h)) } : x) })); if (c.outcome === 'passed') fly('comet'); onDone() }
+  const save = () => { change((d) => ({ ...d, cravings: d.cravings.map((x) => x.id === id ? { ...x, ...r, helped: r.helped.filter((h) => r.actions.includes(h)) } : x) })); if (c.outcome === 'passed') { praise('You just beat a craving. Feel that? That was you.'); fly('comet') } onDone() }
   return <div className="pad grow"><Title>{c.outcome === 'passed' ? 'You got through it' : 'What was this one like?'}</Title><p>Fill in what you like. It's how the app learns what helps you.</p>
     <Score label="How strong did it get?" value={r.strength} onChange={(strength) => setR({ ...r, strength })} />
     <Chips label="What set it off?" options={words(TRIGGERS)} value={[r.trigger]} onChange={(t) => setR({ ...r, trigger: r.trigger === t ? '' : t })} />

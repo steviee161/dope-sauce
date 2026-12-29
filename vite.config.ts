@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => mode === 'preview'
       workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true },
       manifest: {
         name: 'Dope Sauce', short_name: 'Dope Sauce', id: './', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
-        background_color: '#FFF3EC', theme_color: '#FFF3EC',
+        background_color: '#FFF4FA', theme_color: '#FFF4FA',
         icons: [192, 512].flatMap((n) => (['any', 'maskable'] as const).map((purpose) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))),
       },
     })],

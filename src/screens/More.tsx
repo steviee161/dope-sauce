@@ -6,6 +6,7 @@ import { dayState, riskyTimes, topTriggers, trend, whatWorks, type Insight } fro
 import { currentStreak, milestoneAt, milestoneLabel, MILESTONES, milestoneState } from '../logic/streaks'
 import { dateKey, deviceZone, diaryDate } from '../logic/time'
 import { useStore, type View } from '../store'
+import { praise } from './Poster'
 import { Back, Btn, Chips, Field, Problem, Score, Title, words } from '../ui'
 
 export const MOODS = ['Rough', 'Low', 'Okay', 'Good', 'Great']
@@ -14,7 +15,7 @@ export function CheckIn() {
   const [mood, setMood] = useState(old?.mood ?? 0), [craving, setCraving] = useState<number | null>(old?.craving ?? null), [trigger, setTrigger] = useState(old?.trigger ?? ''), [note, setNote] = useState(old?.note ?? ''), [problem, setProblem] = useState('')
   const save = () => {
     if (!mood || craving === null) return setProblem('Pick a mood and a craving number.')
-    change((d) => ({ ...d, checkIns: [...d.checkIns.filter((c) => c.id !== id), { id, at: Date.now(), mood, craving, trigger, note: note.trim() }] })); fly('whale'); go('home')
+    change((d) => ({ ...d, checkIns: [...d.checkIns.filter((c) => c.id !== id), { id, at: Date.now(), mood, craving, trigger, note: note.trim() }] })); praise(mood <= 2 ? "Rough day, and you still showed up. That's strength." : 'You checked in. That is you showing up for yourself.'); fly('whale'); go('home')
   }
   return <div className="pad"><Title>How was today?</Title>
     <Chips label="Mood" options={MOODS.map((label, i) => ({ id: String(i + 1), label }))} value={[String(mood)]} onChange={(m) => setMood(Number(m))} />

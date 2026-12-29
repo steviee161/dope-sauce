@@ -47,15 +47,18 @@ const clean = (p: string) => p.replace(/[^\d+*#,;]/g, '')
 export const callLink = (c: Contact) => `tel:${clean(c.phone)}`
 export const textLink = (c: Contact) => `sms:${clean(c.phone)}?&body=${encodeURIComponent(c.message)}`
 
-export function Sky({ progress = 0.5, total = 0, tall, children }: { progress?: number; total?: number; tall?: boolean; children?: ReactNode }) {
+export function Hills({ progress = 0.5, total = 0 }: { progress?: number; total?: number }) {
   const g = Growth({ total })
-  return <div className={tall ? 'sky tall' : 'sky'}><i className="sunrise" style={{ top: `${58 - 46 * progress}%` }} /><svg viewBox="0 0 390 230" preserveAspectRatio="none" aria-hidden="true">
+  return <div className="hills" aria-hidden="true"><i className="sunrise" style={{ top: `${58 - 46 * progress}%` }} /><svg viewBox="0 0 390 230" preserveAspectRatio="none">
     <path d="M0 158C70 118 130 140 200 150S330 116 390 146V230H0Z" fill="var(--r1)" />
     {g.far}
     <path d="M0 192C80 160 150 196 230 182S340 170 390 186V230H0Z" fill="var(--r2)" />
     {g.near}{g.water}
     <path d="M0 214C110 198 260 220 390 206V231H0Z" fill="var(--bg)" />
-  </svg>{children}</div>
+  </svg></div>
+}
+export function Sky({ tall, ...p }: { progress?: number; total?: number; tall?: boolean }) {
+  return <div className={tall ? 'sky tall' : 'sky'}><Hills {...p} /></div>
 }
 export function Dock() {
   const { go, view } = useStore()
